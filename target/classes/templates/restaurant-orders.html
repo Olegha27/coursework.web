@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Restaurant Orders</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+      <div class="user-box">
+        <strong th:text="${currentUser.username}">Restaurant</strong>
+        <span>Restaurant workspace</span>
+      </div>
+      <div class="nav-title">Restaurant</div>
+      <nav class="nav-group">
+        <a class="nav-link" th:href="@{/restaurant/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/restaurant/menu}">Menu</a>
+        <a class="nav-link active" th:href="@{/restaurant/orders}">Orders</a>
+        <a class="nav-link" th:href="@{/restaurant/profile}">Profile</a>
+      </nav>
+      <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>Restaurant Orders</h2>
+          <p>View and manage all orders for your restaurant.</p>
+        </div>
+      </div>
+
+      <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+      <div class="filters">
+        <div class="filters-left">
+          <form th:action="@{/restaurant/orders}" method="get">
+            <select name="status">
+              <option value="">All Statuses</option>
+              <option th:each="status : ${T(com.example.courseworkitfuweb.model.OrderStatus).values()}"
+                      th:value="${status}"
+                      th:text="${status}"
+                      th:selected="${status == param.status}"></option>
+            </select>
+            <input type="date" name="date"
+                   th:value="${param.date}"
+                   placeholder="Order Date" />
+            <button type="submit" class="btn small">Filter</button>
+          </form>
+        </div>
+        <a class="btn small" th:href="@{/restaurant/orders}">Clear Filters</a>
+      </div>
+
+      <section class="card">
+        <header th:text="'Orders for: ' + ${restaurant.username}">Restaurant Orders</header>
+
+        <div class="table-wrap">
+          <table class="list">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Buyer</th>
+                <th>Status</th>
+                <th>Total Price</th>
+                <th>Created</th>
+                <th>Items</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="order : ${orders}">
+                <td th:text="${order.id}">#100</td>
+                <td th:text="${order.buyer != null ? order.buyer.username : 'Guest'}">Buyer</td>
+                <td><span class="badge" th:text="${order.status}">PENDING</span></td>
+                <td>€<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)}">0.00</span></td>
+                <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">2026-03-20 10:30</td>
+                <td th:text="${order.items != null ? #lists.size(order.items) : 0}">3</td>
+                <td>
+                  <a class="btn small" th:href="@{/restaurant/orders/{orderId}(orderId=${order.id})}">View</a>
+                </td>
+              </tr>
+              <tr th:if="${orders == null or #lists.isEmpty(orders)}">
+                <td colspan="7" style="text-align: center; padding: 24px; color: #6b778c;">No orders found</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>

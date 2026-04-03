@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver History</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Driver workspace</span>
+        </div>
+        <div class="nav-title">Driver</div>
+        <nav class="nav-group">
+            <a class="nav-link" th:href="@{/driver/orders/available}">Available Orders</a>
+            <a class="nav-link" th:href="@{/driver/orders/my}">My Deliveries</a>
+            <a class="nav-link active" th:href="@{/driver/orders/history}">History</a>
+            <a class="nav-link" th:href="@{/driver/profile}">Profile</a>
+        </nav>
+        <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>Driver History</h2>
+                <p>Delivered orders in the same table style as desktop.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th><th>Buyer</th><th>Restaurant</th><th>Driver</th><th>Status</th><th>Price</th><th>Created</th><th>Delivered</th><th>Items</th><th>Review</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.id}"></td>
+                    <td th:text="${order.buyer == null ? '-' : order.buyer.username}"></td>
+                    <td th:text="${order.restaurant == null ? '-' : order.restaurant.username}"></td>
+                    <td th:text="${order.deliveryPerson == null ? 'FREE' : order.deliveryPerson.username}"></td>
+                    <td><span class="badge" th:text="${order.status}"></span></td>
+                    <td>€<span th:text="${#numbers.formatDecimal(order.totalPrice,1,2)}"></span></td>
+                    <td th:text="${order.createdAt == null ? '-' : #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${order.deliveredAt == null ? '-' : #temporals.format(order.deliveredAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${order.items == null ? 0 : #lists.size(order.items)}"></td>
+                    <td><a th:href="@{'/driver/orders/' + ${order.id} + '/review-customer'}" class="pill" style="font-size: 11px;">Review Customer</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

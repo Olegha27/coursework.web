@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-shell">
+    <div class="card" style="max-width:700px; width:100%;">
+        <h2>Something went wrong</h2>
+        <p th:text="${message}"></p>
+        <div class="links"><a class="pill" th:href="@{/login}">Back to login</a></div>
+    </div>
+</div>
+</body>
+</html>

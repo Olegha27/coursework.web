@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cart</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Customer workspace</span>
+        </div>
+        <div class="nav-title">Customer</div>
+        <nav class="nav-group">
+            <a class="nav-link" th:href="@{/customer/restaurants}">Restaurants</a>
+            <a class="nav-link active" th:href="@{/customer/cart}">Cart</a>
+            <a class="nav-link" th:href="@{/customer/orders}">My Orders</a>
+            <a class="nav-link" th:href="@{/customer/profile}">Profile</a>
+        </nav>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+        </form>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>Cart</h2>
+                <p>Review selected items before placing the order.</p>
+            </div>
+        </div>
+
+        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <div class="content-grid two-columns">
+            <section class="card">
+                <h3>Items</h3>
+
+                <div th:if="${cart == null or cart.items == null or #lists.isEmpty(cart.items)}" class="empty-state">
+                    Your cart is empty.
+                </div>
+
+                <div th:if="${cart != null and cart.items != null and !#lists.isEmpty(cart.items)}" class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Dish</th>
+                            <th>Restaurant</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="line : ${cart.items}">
+                            <td th:text="${line.dish.title}">Dish</td>
+                            <td th:text="${line.dish.restaurant.username}">Restaurant</td>
+                            <td th:text="${line.quantity}">1</td>
+                            <td>€<span th:text="${#numbers.formatDecimal(line.dish.price,1,2)}">0.00</span></td>
+                            <td>€<span th:text="${#numbers.formatDecimal(line.dish.price * line.quantity,1,2)}">0.00</span></td>
+                            <td>
+                                <form class="inline-form" th:action="@{'/customer/cart/remove/' + ${line.dish.id}}" method="post">
+                                    <button type="submit">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <h3>Checkout</h3>
+
+                <p class="muted">Delivery fee: €2.99</p>
+
+                <form th:action="@{/customer/checkout}" th:object="${checkoutForm}" method="post" style="margin-top: 18px;">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" th:field="*{paymentMethod}" required>
+                        <option value="CARD">CARD</option>
+                        <option value="CASH">CASH</option>
+                    </select>
+
+                    <label for="specialInstructions" style="margin-top: 12px;">Special Instructions</label>
+                    <textarea id="specialInstructions" th:field="*{specialInstructions}" rows="4"></textarea>
+
+                    <div style="margin-top: 16px;">
+                        <button type="submit" th:disabled="${cart == null or cart.items == null or #lists.isEmpty(cart.items)}">
+                            Place order
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

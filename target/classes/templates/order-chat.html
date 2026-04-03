@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Chat</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Workspace</span>
+        </div>
+        <div class="nav-title">Navigation</div>
+        <nav class="nav-group">
+            <a class="nav-link" th:href="${back == 'driver'} ? @{/driver/orders/my} : @{/customer/orders}">Back to orders</a>
+        </nav>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+        </form>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>Order Chat</h2>
+                <p>Messages auto-refresh every 5 seconds.</p>
+            </div>
+            <div>
+                <strong>Last refresh:</strong>
+                <span id="refresh-status">not started</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="kv" style="margin-bottom:18px;">
+                <div>Order</div><div th:text="${order.id}"></div>
+                <div>Buyer</div><div th:text="${order.buyer == null ? '-' : order.buyer.username}"></div>
+                <div>Restaurant</div><div th:text="${order.restaurant == null ? '-' : order.restaurant.username}"></div>
+                <div>Driver</div><div th:text="${order.deliveryPerson == null ? 'FREE' : order.deliveryPerson.username}"></div>
+                <div>Status</div><div th:text="${order.status}"></div>
+                <div>Price</div><div>€<span th:text="${#numbers.formatDecimal(order.totalPrice,1,2)}"></span></div>
+            </div>
+
+            <div class="card" style="margin-bottom:18px;">
+                <h3 style="margin-top:0;">Items</h3>
+                <div class="chips">
+                    <span class="chip" th:each="item : ${order.items}" th:text="${item.title + ' (€' + item.price + ')'}"></span>
+                </div>
+            </div>
+
+            <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <div class="alert error" th:if="${readOnly}">Chat is read-only for completed or cancelled orders.</div>
+
+            <div id="messages-container">
+                <div th:replace="fragments/chat-messages :: messagesList"></div>
+            </div>
+
+            <form th:unless="${readOnly}"
+                  th:action="@{'/chat/' + ${order.id}(back=${back})}"
+                  th:object="${messageForm}"
+                  method="post"
+                  style="margin-top:18px;">
+                <label>New message
+                    <textarea th:field="*{text}" required></textarea>
+                </label>
+                <button type="submit">Send message</button>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    const orderId = [[${order.id}]];
+
+    async function refreshMessages() {
+        const refreshStatus = document.getElementById('refresh-status');
+        const container = document.getElementById('messages-container');
+
+        try {
+            const response = await fetch('/chat/' + orderId + '/messages-fragment?_=' + Date.now(), {
+                method: 'GET',
+                cache: 'no-store',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+
+            const html = await response.text();
+            container.innerHTML = html;
+            refreshStatus.textContent = new Date().toLocaleTimeString();
+            console.log('messages refreshed');
+        } catch (err) {
+            refreshStatus.textContent = 'failed';
+            console.error('Failed to refresh messages:', err);
+        }
+    }
+
+    window.addEventListener('load', () => {
+        refreshMessages();
+        setInterval(refreshMessages, 5000);
+    });
+</script>
+</body>
+</html>

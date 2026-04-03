@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Order Details</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+      <div class="user-box">
+        <strong th:text="${currentUser.username}">Restaurant</strong>
+        <span>Restaurant workspace</span>
+      </div>
+      <div class="nav-title">Restaurant</div>
+      <nav class="nav-group">
+        <a class="nav-link" th:href="@{/restaurant/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/restaurant/menu}">Menu</a>
+        <a class="nav-link active" th:href="@{/restaurant/orders}">Orders</a>
+        <a class="nav-link" th:href="@{/restaurant/profile}">Profile</a>
+      </nav>
+      <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>Order Details</h2>
+          <p>View and manage order information.</p>
+        </div>
+        <a class="btn dusk" th:href="@{/restaurant/orders}">Back to Orders</a>
+      </div>
+
+      <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+      <section class="card">
+        <header th:text="'Order #' + ${order.id}">Order #100</header>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div>
+            <h3>Order Information</h3>
+            <table class="list">
+              <tr>
+                <th>Status:</th>
+                <td><span class="badge" th:text="${order.status}">PENDING</span></td>
+              </tr>
+              <tr>
+                <th>Buyer:</th>
+                <td th:text="${order.buyer != null ? order.buyer.username : 'Guest'}">Buyer</td>
+              </tr>
+              <tr>
+                <th>Delivery Fee:</th>
+                <td>€<span th:text="${#numbers.formatDecimal(order.deliveryFee, 1, 2)}">2.99</span></td>
+              </tr>
+              <tr>
+                <th>Total Price:</th>
+                <td><strong>€<span th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2)}">0.00</span></strong></td>
+              </tr>
+              <tr>
+                <th>Created:</th>
+                <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">2026-03-20 10:30</td>
+              </tr>
+              <tr th:if="${order.estimatedDeliveryMin > 0}">
+                <th>Est. Delivery:</th>
+                <td th:text="${order.estimatedDeliveryMin + ' minutes'}">30 minutes</td>
+              </tr>
+              <tr th:if="${order.deliveryPerson != null}">
+                <th>Driver:</th>
+                <td th:text="${order.deliveryPerson.username}">Driver</td>
+              </tr>
+              <tr th:if="${order.specialInstructions != null and order.specialInstructions != ''}">
+                <th>Special Instructions:</th>
+                <td th:text="${order.specialInstructions}">Instructions</td>
+              </tr>
+            </table>
+          </div>
+
+          <div>
+            <h3>Order Items</h3>
+            <table class="list">
+              <thead>
+                <tr>
+                  <th>Dish</th>
+                  <th>Price</th>
+                  <th th:if="${order.status == T(com.example.courseworkitfuweb.model.OrderStatus).PENDING}">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="dish : ${items}">
+                  <td th:text="${dish.title}">Dish Title</td>
+                  <td>€<span th:text="${#numbers.formatDecimal(dish.price, 1, 2)}">0.00</span></td>
+                  <td th:if="${order.status == T(com.example.courseworkitfuweb.model.OrderStatus).PENDING}">
+                    <form th:action="@{/restaurant/orders/{orderId}/remove-dish/{dishId}(orderId=${order.id}, dishId=${dish.id})}" method="post" style="display: inline;">
+                      <button type="submit" class="btn small danger" onclick="return confirm('Remove this dish from the order? Price will be recalculated automatically.')">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+                <tr th:if="${items == null or #lists.isEmpty(items)}">
+                  <td colspan="3" style="text-align: center; padding: 16px; color: #6b778c;">No items</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Change Order Status</h3>
+        <form th:action="@{/restaurant/orders/{orderId}/status(orderId=${order.id})}" method="post" style="display: inline;">
+          <select name="newStatus" onchange="this.form.submit()" style="margin-right: 8px;">
+            <option value=""">-- Update Status --</option>
+            <option th:each="status : ${T(com.example.courseworkitfuweb.model.OrderStatus).values()}"
+                    th:value="${status}"
+                    th:text="${status}"
+                    th:disabled="${status.ordinal() < order.status.ordinal() or status == order.status}"></option>
+          </select>
+        </form>
+        <p style="color: #6b778c; font-size: 14px; margin-top: 8px;">
+          Note: You can only progress forward through statuses. Final statuses (DELIVERED, CANCELLED) cannot be changed.
+        </p>
+
+      </section>
+
+      <section class="card">
+        <header>Order Messages</header>
+        <div class="chat-container">
+          <div class="chat-messages" th:each="message : ${messages}">
+            <div class="message"
+                 th:classappend="${message.sender.id == currentUser.id} ? 'self' : ''">
+              <div class="bubble">
+                <div class="message-header">
+                  <strong th:text="${message.sender.username}">Sender</strong>
+                  <span th:text="${#temporals.format(message.sentAt, 'HH:mm')}">10:30</span>
+                </div>
+                <div class="message-content" th:text="${message.text}">Message text</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <form th:if="${!readOnly}" th:action="@{/chat/{orderId}(orderId=${order.id})}" method="post" style="margin-top: 16px;">
+          <div style="display: flex; gap: 8px;">
+            <input type="text" name="text" placeholder="Type a message..." required style="flex: 1;" />
+            <input type="hidden" name="back" value="restaurant" />
+            <button type="submit" class="btn accent">Send</button>
+          </div>
+        </form>
+        <div th:if="${readOnly}" style="padding: 12px; background: #f1f5f9; border-radius: 8px; margin-top: 12px; color: #6b778c; text-align: center;">
+          Messaging is read-only for completed orders.
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>

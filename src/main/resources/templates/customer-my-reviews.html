@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Reviews</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Hungry Web</h1>
+            <p>Desktop-style web workspace</p>
+        </div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Customer workspace</span>
+        </div>
+        <div class="nav-title">Customer</div>
+        <nav class="nav-group">
+            <a class="nav-link" th:href="@{/customer/restaurants}">Restaurants</a>
+            <a class="nav-link" th:href="@{/customer/cart}">Cart</a>
+            <a class="nav-link" th:href="@{/customer/orders}">My Orders</a>
+            <a class="nav-link" th:href="@{/customer/profile}">Profile</a>
+        </nav>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+        </form>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>My Reviews</h2>
+                <p>View all reviews you've written</p>
+            </div>
+        </div>
+
+        <!-- Loyalty Summary -->
+        <div class="stats">
+            <div class="stat">
+                <div class="label">Loyalty Points</div>
+                <div class="value" th:text="${loyaltyPoints}">0</div>
+            </div>
+            <div class="stat">
+                <div class="label">Tier</div>
+                <div class="value" th:text="${loyaltyTier}">Standard</div>
+            </div>
+            <div class="stat">
+                <div class="label">Reviews Written</div>
+                <div class="value" th:text="${#lists.size(reviews)}">0</div>
+            </div>
+        </div>
+
+        <div class="grid wide" th:if="${#lists.isEmpty(reviews)}">
+            <div class="card empty-state">
+                <p>You haven't written any reviews yet.</p>
+                <a th:href="@{/customer/orders}" class="pill">View My Orders</a>
+            </div>
+        </div>
+
+        <div class="grid wide" th:each="review : ${reviews}">
+            <div class="card">
+                <div class="badge" th:text="${review.reviewedRestaurant != null ? 'Restaurant Review' : 'Driver Review'}">Type</div>
+
+                <!-- Star Rating Display -->
+                <div class="rating-stars">
+                    <span th:each="i : ${#numbers.sequence(1, 5)}"
+                          th:class="${i <= review.rating ? 'star filled' : 'star'}">★</span>
+                </div>
+
+                <h3 th:text="${review.title != null ? review.title : 'Review'}">Title</h3>
+                <p th:text="${review.text}">Review text</p>
+
+                <div class="item-meta">
+                    <div><strong>Rated:</strong>
+                        <span th:if="${review.reviewedRestaurant != null}"
+                              th:text="${review.reviewedRestaurant.username}">Restaurant</span>
+                        <span th:if="${review.reviewedDriver != null}"
+                              th:text="${review.reviewedDriver.displayName()}">Driver</span>
+                    </div>
+                    <div><strong>Date:</strong> <span th:text="${#temporals.format(review.reviewDate, 'yyyy-MM-dd')}"></span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<style>
+    .rating-stars {
+        font-size: 24px;
+        color: #ddd;
+        margin-bottom: 10px;
+    }
+    .rating-stars .filled {
+        color: #f5c518;
+    }
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 40px;
+    }
+</style>
+</body>
+</html>

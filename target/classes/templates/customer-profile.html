@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Hungry Web</h1>
+            <p>Desktop-style web workspace</p>
+        </div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Customer workspace</span>
+        </div>
+        <div class="nav-title">Customer</div><nav class="nav-group"><a class="nav-link " th:href="@{/customer/restaurants}">Restaurants</a><a class="nav-link " th:href="@{/customer/cart}">Cart</a><a class="nav-link " th:href="@{/customer/orders}">My Orders</a><a class="nav-link active" th:href="@{/customer/profile}">Profile</a></nav>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+        </form>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>Profile</h2>
+                <p>Read-only account overview for the customer role.</p>
+            </div>
+        </div>
+        
+<div class="content-grid cards-2">
+    <div class="card">
+        <h3>Profile details</h3>
+        <div class="kv">
+            <div>Username</div><div th:text="${currentUser.username}"></div>
+            <div>Name</div><div th:text="${currentUser.name + ' ' + currentUser.surname}"></div>
+            <div>Email</div><div th:text="${currentUser.email}"></div>
+            <div>Phone</div><div th:text="${currentUser.phoneNum}"></div>
+            <div>Address</div><div th:text="${currentUser.address}"></div>
+            <div>Bonus points</div><div th:text="${currentUser.bonusPoints}"></div>
+            <div>Balance</div><div th:text="${currentUser.balance}"></div>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Workspace note</h3>
+        <p class="muted">This page mirrors the desktop workspace structure, but only customer tabs are available in the web version.</p>
+    </div>
+</div>
+    </main>
+</div>
+</body>
+</html>

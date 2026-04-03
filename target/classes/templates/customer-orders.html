@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Customer workspace</span>
+        </div>
+        <div class="nav-title">Customer</div>
+        <nav class="nav-group">
+            <a class="nav-link" th:href="@{/customer/restaurants}">Restaurants</a>
+            <a class="nav-link" th:href="@{/customer/cart}">Cart</a>
+            <a class="nav-link active" th:href="@{/customer/orders}">My Orders</a>
+            <a class="nav-link" th:href="@{/customer/profile}">Profile</a>
+        </nav>
+        <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>My Orders</h2>
+                <p>Order table mirrors the desktop columns: ID, Buyer, Restaurant, Driver, Status, Price.</p>
+            </div>
+        </div>
+        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th><th>Buyer</th><th>Restaurant</th><th>Driver</th><th>Status</th><th>Price</th><th>Created</th><th>Items</th><th>Chat</th><th>Reviews</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.id}"></td>
+                    <td th:text="${order.buyer == null ? '-' : order.buyer.username}"></td>
+                    <td th:text="${order.restaurant == null ? '-' : order.restaurant.username}"></td>
+                    <td th:text="${order.deliveryPerson == null ? 'FREE' : order.deliveryPerson.username}"></td>
+                    <td><span class="badge" th:text="${order.status}"></span></td>
+                    <td>€<span th:text="${#numbers.formatDecimal(order.totalPrice,1,2)}"></span></td>
+                    <td th:text="${order.createdAt == null ? '-' : #temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                    <td th:text="${order.items == null ? 0 : #lists.size(order.items)}"></td>
+                    <td><a th:href="@{'/chat/' + ${order.id} + '?back=customer'}">Chat</a></td>
+                    <td>
+                        <div th:if="${order.status.name() == 'DELIVERED'}" style="display: flex; flex-direction: column; gap: 4px;">
+                            <a th:href="@{'/customer/orders/' + ${order.id} + '/review-restaurant'}" class="pill" style="font-size: 11px;">Review Restaurant</a>
+                            <a th:if="${order.deliveryPerson != null}" th:href="@{'/customer/orders/' + ${order.id} + '/review-driver'}" class="pill" style="font-size: 11px;">Review Driver</a>
+                        </div>
+                        <span th:unless="${order.status.name() == 'DELIVERED'}" class="muted" style="font-size: 11px;">Available after delivery</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

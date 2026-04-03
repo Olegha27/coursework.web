@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Reviews Management</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><h1>Hungry Admin</h1><p>Full system management</p></div>
+      <div class="user-box">
+        <strong th:text="${currentUser.username}">Admin</strong>
+        <span>Administrator</span>
+      </div>
+      <div class="nav-title">Admin</div>
+      <nav class="nav-group">
+        <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/admin/users}">Users</a>
+        <a class="nav-link" th:href="@{/admin/orders}">Orders</a>
+        <a class="nav-link active" th:href="@{/admin/reviews}">Reviews</a>
+        <a class="nav-link" th:href="@{/admin/messages}">Messages</a>
+        <a class="nav-link" th:href="@{/admin/restaurants}">Restaurants</a>
+        <a class="nav-link" th:href="@{/admin/dashboard}">Pricing</a>
+        <a class="nav-link" th:href="@{/admin/dashboard}">Loyalty</a>
+      </nav>
+      <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>Reviews Management</h2>
+          <p>View and manage all reviews in the system.</p>
+        </div>
+      </div>
+
+      <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+      <div class="filters">
+        <div class="filters-left">
+          <form th:action="@{/admin/reviews}" method="get">
+            <select name="type" onchange="this.form.submit()">
+              <option value="">All Types</option>
+              <option value="restaurant" th:selected="${param.type == 'restaurant'}">Restaurant Reviews</option>
+              <option value="driver" th:selected="${param.type == 'driver'}">Driver Reviews</option>
+              <option value="client" th:selected="${param.type == 'client'}">Client Reviews</option>
+            </select>
+            <select name="rating" onchange="this.form.submit()">
+              <option value="">All Ratings</option>
+              <option value="5" th:selected="${param.rating == '5'}">5 Stars</option>
+              <option value="4" th:selected="${param.rating == '4'}">4 Stars</option>
+              <option value="3" th:selected="${param.rating == '3'}">3 Stars</option>
+              <option value="2" th:selected="${param.rating == '2'}">2 Stars</option>
+              <option value="1" th:selected="${param.rating == '1'}">1 Star</option>
+            </select>
+          </form>
+        </div>
+        <a class="btn small" th:href="@{/admin/reviews}">Clear Filters</a>
+      </div>
+
+      <section class="card">
+        <header>All Reviews (<span th:text="${#lists.size(reviews)}">0</span>)</header>
+
+        <div class="table-wrap">
+          <table class="list">
+            <thead>
+              <tr>
+                <th>Review Title</th>
+                <th>Rating</th>
+                <th>Reviewer</th>
+                <th>Target</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="review : ${reviews}">
+                <td th:text="${review.title}">Review Title</td>
+                <td>
+                  <span class="rating-stars" th:each="i : ${#numbers.sequence(1, review.rating)}">★</span>
+                  <span class="rating-stars empty" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}">★</span>
+                </td>
+                <td th:text="${review.reviewer != null ? review.reviewer.username : 'Unknown'}">Reviewer</td>
+                <td>
+                  <span th:if="${review.reviewedRestaurant != null}">
+                    Restaurant: <strong th:text="${review.reviewedRestaurant.username}">Restaurant</strong>
+                  </span>
+                  <span th:if="${review.reviewedDriver != null}">
+                    Driver: <strong th:text="${review.reviewedDriver.username}">Driver</strong>
+                  </span>
+                  <span th:if="${review.reviewedClient != null}">
+                    Client: <strong th:text="${review.reviewedClient.username}">Client</strong>
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${review.reviewedRestaurant != null} ? 'good' : (${review.reviewedDriver != null} ? 'neutral' : 'accent')"
+                        th:text="${review.reviewedRestaurant != null} ? 'Restaurant' : (${review.reviewedDriver != null} ? 'Driver' : 'Client')">
+                    Type
+                  </span>
+                </td>
+                <td th:text="${#temporals.format(review.reviewDate, 'yyyy-MM-dd HH:mm')}">Review Date</td>
+                <td>
+                  <form th:action="@{/admin/reviews/{id}/delete(id=${review.id})}" method="post" style="display: inline;">
+                    <button type="submit" class="btn small danger" onclick="return confirm('Delete this review?')">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${reviews == null or #lists.isEmpty(reviews)}">
+                <td colspan="7" style="text-align: center; padding: 24px; color: #6b778c;">No reviews found</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>Review Summary</header>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+          <div style="text-align: center; padding: 16px; background: #f8fafc; border-radius: 8px;">
+            <h3 th:text="${restaurantReviews}">0</h3>
+            <p>Restaurant Reviews</p>
+          </div>
+          <div style="text-align: center; padding: 16px; background: #f8fafc; border-radius: 8px;">
+            <h3 th:text="${driverReviews}">0</h3>
+            <p>Driver Reviews</p>
+          </div>
+          <div style="text-align: center; padding: 16px; background: #f8fafc; border-radius: 8px;">
+            <h3 th:text="${clientReviews}">0</h3>
+            <p>Client Reviews</p>
+          </div>
+          <div style="text-align: center; padding: 16px; background: #f8fafc; border-radius: 8px;">
+            <h3 th:text="${totalReviews}">0</h3>
+            <p>Total Reviews</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>

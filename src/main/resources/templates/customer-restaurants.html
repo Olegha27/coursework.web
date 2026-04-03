@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Restaurants</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Hungry Web</h1>
+            <p>Desktop-style web workspace</p>
+        </div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Customer workspace</span>
+        </div>
+        <div class="nav-title">Customer</div><nav class="nav-group"><a class="nav-link active" th:href="@{/customer/restaurants}">Restaurants</a><a class="nav-link " th:href="@{/customer/cart}">Cart</a><a class="nav-link " th:href="@{/customer/orders}">My Orders</a><a class="nav-link " th:href="@{/customer/profile}">Profile</a></nav>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+        </form>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>Restaurants</h2>
+                <p>Browse open restaurants and move through the same order flow as in desktop.</p>
+            </div>
+        </div>
+        
+<div class="stats">
+    <div class="stat"><div class="label">Open restaurants</div><div class="value" th:text="${#lists.size(restaurants)}">0</div></div>
+    <div class="stat"><div class="label">Workspace</div><div class="value">Customer</div></div>
+</div>
+<div class="grid wide">
+    <div class="card" th:each="restaurant : ${restaurants}">
+        <div class="badge" th:text="${restaurant.cuisineType}">Cuisine</div>
+        <h3 th:text="${restaurant.username}">Restaurant</h3>
+        <p class="muted" th:text="${restaurant.description}">Description</p>
+        <div class="item-meta">
+            <div><strong>Address:</strong> <span th:text="${restaurant.address}"></span></div>
+            <div><strong>Hours:</strong> <span th:text="${restaurant.openingTime}"></span> - <span th:text="${restaurant.closingTime}"></span></div>
+        </div>
+        <div class="links"><a class="pill" th:href="@{'/customer/restaurants/' + ${restaurant.id}}">Open menu</a></div>
+    </div>
+</div>
+    </main>
+</div>
+</body>
+</html>

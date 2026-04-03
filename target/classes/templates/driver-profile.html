@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>Hungry Web</h1>
+            <p>Desktop-style web workspace</p>
+        </div>
+        <div class="user-box">
+            <strong th:text="${currentUser.displayName()}">User</strong>
+            <span>Driver workspace</span>
+        </div>
+        <div class="nav-title">Driver</div><nav class="nav-group"><a class="nav-link " th:href="@{/driver/orders/available}">Available Orders</a><a class="nav-link " th:href="@{/driver/orders/my}">My Deliveries</a><a class="nav-link " th:href="@{/driver/orders/history}">History</a><a class="nav-link active" th:href="@{/driver/profile}">Profile</a></nav>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Log out</button>
+        </form>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h2>Profile</h2>
+                <p>Read-only account overview for the driver role.</p>
+            </div>
+        </div>
+        
+<div class="content-grid cards-2">
+    <div class="card">
+        <h3>Driver profile</h3>
+        <div class="kv">
+            <div>Username</div><div th:text="${currentUser.username}"></div>
+            <div>Name</div><div th:text="${currentUser.name + ' ' + currentUser.surname}"></div>
+            <div>Email</div><div th:text="${currentUser.email}"></div>
+            <div>Phone</div><div th:text="${currentUser.phoneNum}"></div>
+            <div>Vehicle type</div><div th:text="${currentUser.vehicleType}"></div>
+            <div>Vehicle plate</div><div th:text="${currentUser.vehiclePlateNumber}"></div>
+            <div>Licence</div><div th:text="${currentUser.driverLicence}"></div>
+            <div>Available</div><div th:text="${currentUser.isAvailable}"></div>
+        </div>
+    </div>
+    <div class="card">
+        <h3>Workspace note</h3>
+        <p class="muted">This page keeps the app structure close to the desktop version while limiting the role to driver-only tools.</p>
+    </div>
+</div>
+    </main>
+</div>
+</body>
+</html>

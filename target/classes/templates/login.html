@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hungry Web Login</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-shell">
+    <div class="login-card">
+        <section class="login-side">
+            <h1>Hungry Web</h1>
+            <p>This is the browser version of your food system, styled to feel close to the desktop app, but limited to customer and driver roles.</p>
+            <ul>
+                <li>Customers can browse restaurants, manage cart, place orders, and open order chats.</li>
+                <li>Drivers can claim ready orders, manage deliveries, and chat inside the order.</li>
+                <li>Admins and restaurants must continue using the desktop application.</li>
+            </ul>
+        </section>
+        <section class="form-side">
+            <h2>Sign in</h2>
+            <p class="muted">Use your existing account. Legacy plain-text passwords are supported and upgraded automatically.</p>
+            <div class="alert error" th:if="${param.error}">Wrong username or password.</div>
+            <div class="alert success" th:if="${param.logout}">You have logged out.</div>
+            <div class="alert error" th:if="${param.desktopOnly}">This account must use the desktop app.</div>
+            <div class="alert error" th:if="${sessionError}" th:text="${sessionError}"></div>
+            <form method="post" th:action="@{/login}" class="card">
+                <label>Username<input type="text" name="username" required></label>
+                <label>Password<input type="password" name="password" required></label>
+                <button type="submit">Log in</button>
+            </form>
+            <div class="links">
+                <a class="pill" th:href="@{/register/customer}">Register as customer</a>
+                <a class="pill" th:href="@{/register/driver}">Register as driver</a>
+            </div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

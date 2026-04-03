@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Pricing Rule Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/admin/pricing}">Admin Panel</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/clients}">Clients</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/drivers}">Drivers</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/reviews}">Reviews</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/messages}">Messages</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/notifications}">Notifications</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/admin/pricing}">Pricing</a></li>
+            </ul>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-outline-light">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger">
+        <p>Please fix the errors below:</p>
+    </div>
+    <h1 th:text="${rule.id != null ? 'Edit Pricing Rule' : 'New Pricing Rule'}">Pricing Rule Form</h1>
+    <form th:action="${rule.id != null ? '/admin/pricing/' + rule.id + '/edit' : '/admin/pricing'}" th:object="${rule}" method="post">
+        <input type="hidden" th:field="*{id}" th:if="${rule.id != null}"/>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" th:field="*{name}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea th:field="*{description}" class="form-control"></textarea>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Multiplier (e.g., 1.2 for +20%)</label>
+            <input type="number" step="0.01" th:field="*{multiplier}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Start Time</label>
+            <input type="time" th:field="*{startTime}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">End Time</label>
+            <input type="time" th:field="*{endTime}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Days of Week (e.g., ALL, WEEKDAYS, WEEKENDS, or comma-separated like MON,TUE,WED)</label>
+            <input type="text" th:field="*{daysOfWeek}" class="form-control" required>
+        </div>
+        <div class="mb-3 form-check">
+            <input type="checkbox" th:field="*{active}" class="form-check-input">
+            <label class="form-check-label">Active</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/admin/pricing" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+</body>
+</html>

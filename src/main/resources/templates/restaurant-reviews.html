@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>My Restaurant Reviews</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <style>
+    .rating-stars { color: #fbbf24; }
+    .rating-stars.empty { color: #e2e8f0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; text-align: center; }
+    .stat-number { font-size: 32px; font-weight: bold; color: #2563eb; }
+    .stat-label { color: #64748b; margin-top: 4px; }
+    .review-item { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .review-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .reviewer-name { font-weight: 600; color: #1e293b; }
+    .review-date { color: #64748b; font-size: 14px; }
+    .review-content { color: #334155; line-height: 1.5; }
+    .review-rating { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+      <div class="user-box">
+        <strong th:text="${currentUser.username}">Restaurant</strong>
+        <span>Restaurant workspace</span>
+      </div>
+      <div class="nav-title">Restaurant</div>
+      <nav class="nav-group">
+        <a class="nav-link" th:href="@{/restaurant/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/restaurant/menu}">Menu</a>
+        <a class="nav-link" th:href="@{/restaurant/orders}">Orders</a>
+        <a class="nav-link active" th:href="@{/restaurant/reviews}">Reviews</a>
+        <a class="nav-link" th:href="@{/restaurant/profile}">Profile</a>
+      </nav>
+      <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>My Restaurant Reviews</h2>
+          <p>View all reviews and ratings for your restaurant.</p>
+        </div>
+        <div class="average-rating" style="text-align: right;">
+          <div style="font-size: 36px; font-weight: bold; color: #f59e0b;" th:text="${averageRating}">4.5</div>
+          <div style="color: #6b7280; font-size: 14px;">Average Rating</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" th:text="${totalReviews}">0</div>
+          <div class="stat-label">Total Reviews</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" th:text="${averageRating}">0</div>
+          <div class="stat-label">Average Rating</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" th:text="${fiveStarReviews}">0</div>
+          <div class="stat-label">5-Star Reviews</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" th:text="${recentReviews}">0</div>
+          <div class="stat-label">This Month</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <header th:text="'Reviews for ' + ${restaurant.username}">Restaurant Reviews</header>
+
+        <div th:if="${reviews == null or #lists.isEmpty(reviews)}" style="text-align: center; padding: 40px; color: #6b7280;">
+          <p>No reviews yet. Keep up the great food and service!</p>
+        </div>
+
+        <div th:each="review : ${reviews}" class="review-item">
+          <div class="review-header">
+            <div>
+              <div class="reviewer-name" th:text="${review.reviewer != null ? review.reviewer.displayName() : 'Anonymous'}">Reviewer Name</div>
+              <div class="review-rating">
+                <span class="rating-stars" th:each="i : ${#numbers.sequence(1, review.rating)}">★</span>
+                <span class="rating-stars empty" th:each="i : ${#numbers.sequence(review.rating + 1, 5)}">★</span>
+              </div>
+            </div>
+            <div class="review-date" th:text="${#temporals.format(review.reviewDate, 'MMMM dd, yyyy')}">Review Date</div>
+          </div>
+          <div class="review-content">
+            <strong th:if="${review.title != null}" th:text="${review.title}">Review Title</strong>
+            <p th:text="${review.text}">Review text content goes here...</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>Rating Distribution</header>
+        <div style="padding: 20px;">
+          <div th:each="star, iterStat : ${starDistribution}" style="display: flex; align-items: center; margin-bottom: 8px;">
+            <div style="width: 80px; text-align: right; margin-right: 12px;" th:text="${iterStat.count + '★'}">5★</div>
+            <div style="flex: 1; height: 20px; background: #e5e7eb; border-radius: 4px;">
+              <div style="height: 100%; background: #fbbf24; border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: white; font-size: 12px;"
+                   th:styleappend="'width: ' + ${starDistribution[iterStat.index] / totalReviews * 100} + '%;'"
+                   th:text="${starDistribution[iterStat.index]}">0</div>
+            </div>
+            <div style="margin-left: 12px; width: 30px; text-align: right;" th:text="${starDistribution[iterStat.index]}">0</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>

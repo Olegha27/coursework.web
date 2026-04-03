@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Driver</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-shell">
+    <div class="login-card">
+        <section class="login-side">
+            <h1>Create driver account</h1>
+            <p>Driver registration for the desktop-style web client.</p>
+        </section>
+        <section class="form-side">
+            <h2>Driver registration</h2>
+            <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+            <form th:action="@{/register/driver}" th:object="${form}" method="post" class="card">
+                <label>Username<input th:field="*{username}" required></label>
+                <p class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+                <label>Password<input type="password" th:field="*{password}" required></label>
+                <label>Name<input th:field="*{name}" required></label>
+                <label>Surname<input th:field="*{surname}" required></label>
+                <label>Driver licence<input th:field="*{driverLicence}" required></label>
+                <label>Vehicle type<select th:field="*{vehicleType}"><option th:each="type : ${vehicleTypes}" th:value="${type}" th:text="${type}"></option></select></label>
+                <label>Vehicle plate<input th:field="*{vehiclePlateNumber}"></label>
+                <label>Email<input th:field="*{email}"></label>
+                <label>Phone<input th:field="*{phoneNum}"></label>
+                <button type="submit">Create account</button>
+            </form>
+            <div class="links"><a class="pill" th:href="@{/login}">Back to login</a></div>
+        </section>
+    </div>
+</div>
+</body>
+</html>

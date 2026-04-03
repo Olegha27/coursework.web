@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="messagesList">
+    <div class="message" th:each="message : ${messages}">
+        <div class="message-head">
+            <strong th:text="${message.sender.username}">sender</strong>
+            <span th:text="${#temporals.format(message.sentAt, 'yyyy-MM-dd HH:mm:ss')}">time</span>
+        </div>
+        <div th:text="${message.text}">message text</div>
+    </div>
+</div>
+</body>
+</html>

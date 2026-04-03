@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Restaurant Dashboard</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><h1>Hungry Web</h1><p>Desktop-style web workspace</p></div>
+      <div class="user-box">
+        <strong th:text="${currentUser.username}">Restaurant</strong>
+        <span>Restaurant workspace</span>
+      </div>
+      <div class="nav-title">Restaurant</div>
+      <nav class="nav-group">
+        <a class="nav-link active" th:href="@{/restaurant/dashboard}">Dashboard</a>
+        <a class="nav-link" th:href="@{/restaurant/menu}">Menu</a>
+        <a class="nav-link" th:href="@{/restaurant/orders}">Orders</a>
+        <a class="nav-link" th:href="@{/restaurant/profile}">Profile</a>
+      </nav>
+      <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </aside>
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h2>Restaurant Dashboard</h2>
+          <p>Manage your restaurant operations and monitor performance.</p>
+        </div>
+      </div>
+
+      <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+      <div class="grid-3">
+        <div class="metric-card good">
+          <strong class="metric-value" th:text="${dishCount}">0</strong>
+          <span class="metric-label">Menu Items</span>
+        </div>
+        <div class="metric-card">
+          <strong class="metric-value" th:text="${pendingOrders}">0</strong>
+          <span class="metric-label">Pending Orders</span>
+        </div>
+        <div class="metric-card">
+          <strong class="metric-value" th:text="${preparingOrders}">0</strong>
+          <span class="metric-card-indicator positive"></span>
+          <span class="metric-label">Preparing</span>
+        </div>
+        <div class="metric-card">
+          <strong class="metric-value" th:text="${readyOrders}">0</strong>
+          <span class="metric-card-indicator"></span>
+          <span class="metric-label">Ready for Pickup</span>
+        </div>
+      </div>
+
+      <section class="card">
+        <header>Restaurant Features</header>
+        <style>
+          .ras-list { padding-left: 16px; }
+          .ras-list li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; background: #f8fafc; border-left: 3px solid #2563eb; padding-left: 10px; }
+          .ras-right { margin-left: auto; color: #475569; font-weight: 500; }
+        </style>
+        <ul class="ras-list">
+          <li><strong>Menu Management</strong><span class="ras-right">Add, edit, delete dishes</span></li>
+          <li><strong>Order Processing</strong><span class="ras-right">Manage all restaurant orders</span></li>
+          <li><strong>Dynamic Pricing</strong><span class="ras-right">Auto price adjustment based on time</span></li>
+          <li><strong>Order Filtering</strong><span class="ras-right">Filter by status, date, user</span></li>
+          <li><strong>Order Modification</strong><span class="ras-right">Remove dishes & auto-recalc price</span></li>
+          <li><strong>Messaging</strong><span class="ras-right">Chat with customers on orders</span></li>
+          <li><strong>Reviews</strong><span class="ras-right">Linked from Profile</span></li>
+          <li><strong>Profile</strong><span class="ras-right">Update restaurant information</span></li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <header>Quick Actions</header>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px;">
+          <a class="btn dusk" th:href="@{/restaurant/menu}">Manage Menu</a>
+          <a class="btn dusk" th:href="@{/restaurant/orders}">View Orders</a>
+          <a class="btn dusk" th:href="@{/restaurant/profile}">Edit Profile</a>
+          <form th:action="@{/logout}" method="post" style="display: inline;">
+            <button class="btn accent" type="submit">Logout</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <header>Current Pricing Status</header>
+        <div>
+          <div style="padding: 12px; background: #f1f5f9; border-radius: 8px; margin-top: 12px;">
+            <strong th:text="${@dynamicPricingService.getCurrentRuleName()}">Standard Pricing</strong><br>
+            Multiplier: <span th:text="${@dynamicPricingService.getCurrentMultiplier()}"></span>x
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>
